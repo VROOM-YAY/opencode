@@ -141,14 +141,14 @@ export function collect<E, R>(
     const steps: LLMResponse[] = []
     const messages: Message[] = []
     let step = ResponseFold.empty()
-    // Between a `step-finish` and the next `step-start`, tool results come from the loop running tools.
+    // Only `loop` emits step events. Between a `step-finish` and the next `step-start`, tool results come from the
+    // loop running tools, and the terminal `finish` follows a step that is already closed.
     let betweenSteps = false
     // The last step's assistant message, and its calls with invalid input that the loop may answer.
     let assistant = -1
     let invalid: ReadonlyArray<ToolCallPart> = []
     let finish: Finish | undefined
     const close = (reason: FinishReasonDetails, usage: Usage | undefined) => {
-      if (step.events.length === 0) return
       const response = new LLMResponse({
         message: step.message,
         events: step.events,
@@ -163,7 +163,7 @@ export function collect<E, R>(
     return Stream.runForEach(events, (event) =>
       Effect.sync(() => {
         if (event.type === "finish") {
-          close(event.reason, event.usage)
+          if (!betweenSteps) close(event.reason, event.usage)
           finish = event
           return
         }

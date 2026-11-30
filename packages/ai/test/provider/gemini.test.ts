@@ -1095,7 +1095,6 @@ describe("Gemini route", () => {
         },
       })
       expect(response.events).toEqual([
-        { type: "step-start", index: 0 },
         { type: "reasoning-start", id: "reasoning-0" },
         { type: "reasoning-delta", id: "reasoning-0", text: "thinking" },
         { type: "reasoning-end", id: "reasoning-0" },
@@ -1103,13 +1102,6 @@ describe("Gemini route", () => {
         { type: "text-delta", id: "text-0", text: "Hello" },
         { type: "text-delta", id: "text-0", text: "!" },
         { type: "text-end", id: "text-0" },
-        {
-          type: "step-finish",
-          index: 0,
-          reason: { normalized: "stop", raw: "STOP" },
-          usage,
-          providerMetadata: undefined,
-        },
         {
           type: "finish",
           reason: { normalized: "stop", raw: "STOP" },
@@ -1550,20 +1542,12 @@ describe("Gemini route", () => {
         input: { query: "weather" },
       })
       expect(response.events).toEqual([
-        { type: "step-start", index: 0 },
         {
           type: "tool-call",
           id: response.toolCalls[0].id,
           name: "lookup",
           input: { query: "weather" },
           providerExecuted: undefined,
-          providerMetadata: undefined,
-        },
-        {
-          type: "step-finish",
-          index: 0,
-          reason: { normalized: "tool-calls", raw: "STOP" },
-          usage,
           providerMetadata: undefined,
         },
         {
@@ -1597,7 +1581,7 @@ describe("Gemini route", () => {
         tools: [ToolDefinition.make({ name: "lookup", description: "Lookup data", inputSchema: { type: "object" } })],
       }).pipe(Effect.provide(fixedResponse(body)))
 
-      expect(response.events.slice(1, 8)).toEqual([
+      expect(response.events.slice(0, 7)).toEqual([
         { type: "text-start", id: "text-0" },
         { type: "text-delta", id: "text-0", text: "before" },
         { type: "text-end", id: "text-0" },
@@ -1791,12 +1775,12 @@ describe("Gemini route", () => {
         ),
       )
 
-      expect(length.events.map((event) => event.type)).toEqual(["step-start", "step-finish", "finish"])
+      expect(length.events.map((event) => event.type)).toEqual(["finish"])
       expect(length.events.at(-1)).toMatchObject({
         type: "finish",
         reason: { normalized: "length", raw: "MAX_TOKENS" },
       })
-      expect(filtered.events.map((event) => event.type)).toEqual(["step-start", "step-finish", "finish"])
+      expect(filtered.events.map((event) => event.type)).toEqual(["finish"])
       expect(filtered.events.at(-1)).toMatchObject({
         type: "finish",
         reason: { normalized: "content-filter", raw: "SAFETY" },
@@ -1830,7 +1814,7 @@ describe("Gemini route", () => {
         ),
       )
 
-      expect(blocked.events.map((event) => event.type)).toEqual(["step-start", "step-finish", "finish"])
+      expect(blocked.events.map((event) => event.type)).toEqual(["finish"])
       expect(blocked.events.at(-1)).toMatchObject({
         type: "finish",
         reason: { normalized: "content-filter", raw: "FUTURE_SAFETY_REASON" },
@@ -2087,13 +2071,11 @@ describe("Gemini response continuation", () => {
       expect(response.text).toBe("THIRTEEN THOUSAND TWO HUNDRED SEVENTY-TWO DONE")
       expect(response.reasoning).toBe("plan")
       expect(response.events.filter((event) => event.type !== "text-delta").map((event) => event.type)).toEqual([
-        "step-start",
         "reasoning-start",
         "reasoning-delta",
         "reasoning-end",
         "text-start",
         "text-end",
-        "step-finish",
         "finish",
       ])
       expect(response.events.find((event) => event.type === "reasoning-end")).toMatchObject({
