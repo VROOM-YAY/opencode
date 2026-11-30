@@ -709,7 +709,7 @@ it.effect("manual compaction summarizes short context instead of no-op", () =>
 
     expect(requests).toHaveLength(1)
     expect(requests[0]?.promptCacheKey).toBe(parentID)
-    expect(requests[0]?.headers).toEqual({
+    expect(requests[0]?.http?.headers).toEqual({
       "x-opencode-session-id": session.id,
       "x-opencode-parent-session-id": parentID,
       "x-session-affinity": parentID,
@@ -1705,7 +1705,13 @@ const runningShell = (sessionID: Session.ID, shellID: string, command = `run ${s
 
 /** Keeps a background subagent job for `childSessionID` running until the test ends. */
 const runningSubagent = (parentSessionID: Session.ID, childSessionID: Session.ID) =>
-  runningJob(childSessionID, { kind: "subagent", parentSessionID, childSessionID, agent: "explore", description: "Run" })
+  runningJob(childSessionID, {
+    kind: "subagent",
+    parentSessionID,
+    childSessionID,
+    agent: "explore",
+    description: "Run",
+  })
 
 const runningJob = (id: string, recovery: Job.Recovery) =>
   Effect.gen(function* () {
