@@ -443,7 +443,7 @@ export const eventSummary = (events: ReadonlyArray<LLMEvent>) => {
         type: "tool-call",
         name: event.name,
         input: event.input,
-        providerExecuted: event.providerExecuted,
+        executor: event.executor,
       })
       continue
     }
@@ -452,7 +452,7 @@ export const eventSummary = (events: ReadonlyArray<LLMEvent>) => {
         type: "tool-result",
         name: event.name,
         result: event.result,
-        providerExecuted: event.providerExecuted,
+        executor: event.executor,
       })
       continue
     }

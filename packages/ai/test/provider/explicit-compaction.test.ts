@@ -132,7 +132,7 @@ for (const model of [
             id: item.id,
             name: item.type,
             result: { type: "json", value: item },
-            providerExecuted: true,
+            executor: "provider",
             providerMetadata: { [model.route.providerMetadataKey ?? model.provider]: { itemId: item.id } },
           }),
         ],

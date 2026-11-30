@@ -1556,7 +1556,7 @@ describe("Gemini route", () => {
           id: response.toolCalls[0].id,
           name: "lookup",
           input: { query: "weather" },
-          providerExecuted: undefined,
+          executor: undefined,
           providerMetadata: undefined,
         },
         {
@@ -1606,7 +1606,7 @@ describe("Gemini route", () => {
           id: "call_1",
           name: "lookup",
           input: { query: "weather" },
-          providerExecuted: undefined,
+          executor: undefined,
           providerMetadata: undefined,
         },
         { type: "text-start", id: "text-1" },

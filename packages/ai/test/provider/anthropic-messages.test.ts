@@ -1212,10 +1212,10 @@ describe("Anthropic Messages route", () => {
       expect(response.message.content).toMatchObject([
         { type: "reasoning", text: "Thinking.", providerMetadata: { "custom-anthropic": { signature: "custom_sig" } } },
         { type: "reasoning", text: "", providerMetadata: { "custom-anthropic": { redactedData: "custom_redacted" } } },
-        { type: "tool-call", id: "custom_tool", providerExecuted: true },
+        { type: "tool-call", id: "custom_tool", executor: "provider" },
         {
           type: "tool-result",
-          providerExecuted: true,
+          executor: "provider",
           providerMetadata: { "custom-anthropic": { blockType: "web_search_tool_result", result } },
         },
       ])
@@ -1966,7 +1966,7 @@ describe("Anthropic Messages route", () => {
           id: "call_1",
           name: "lookup",
           input: { query: "weather" },
-          providerExecuted: undefined,
+          executor: undefined,
           providerMetadata: undefined,
         },
       ])
@@ -1987,7 +1987,7 @@ describe("Anthropic Messages route", () => {
           id: "call_1",
           name: "lookup",
           input: { query: "weather" },
-          providerExecuted: undefined,
+          executor: undefined,
           providerMetadata: undefined,
         },
         {
@@ -2281,7 +2281,7 @@ describe("Anthropic Messages route", () => {
         id: "srvtoolu_abc",
         name: "web_search",
         input: { query: "effect 4" },
-        providerExecuted: true,
+        executor: "provider",
       })
       const toolResult = response.events.find((event) => event.type === "tool-result")
       expect(toolResult).toEqual({
@@ -2289,7 +2289,7 @@ describe("Anthropic Messages route", () => {
         id: "srvtoolu_abc",
         name: "web_search",
         result: { type: "json", value: [{ type: "web_search_result", url: "https://example.com", title: "Example" }] },
-        providerExecuted: true,
+        executor: "provider",
         // The complete payload rides in provider metadata as irreducible replay
         // state for later stateless requests.
         providerMetadata: {
@@ -2344,7 +2344,7 @@ describe("Anthropic Messages route", () => {
         id: "srvtoolu_x",
         name: "web_search",
         result: { type: "error" },
-        providerExecuted: true,
+        executor: "provider",
       })
     }),
   )
@@ -2363,14 +2363,14 @@ describe("Anthropic Messages route", () => {
                 id: "srvtoolu.abc",
                 name: "web_search",
                 input: { query: "effect 4" },
-                providerExecuted: true,
+                executor: "provider",
               },
               {
                 type: "tool-result",
                 id: "srvtoolu.abc",
                 name: "web_search",
                 result: { type: "json", value: [{ url: "https://example.com" }] },
-                providerExecuted: true,
+                executor: "provider",
               },
               { type: "text", text: "Found it." },
             ]),
@@ -2413,7 +2413,7 @@ describe("Anthropic Messages route", () => {
                 id: "srvtoolu_abc",
                 name: "future_server_tool",
                 result: { type: "json", value: {} },
-                providerExecuted: true,
+                executor: "provider",
               },
             ]),
           ],
